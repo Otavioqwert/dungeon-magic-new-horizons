@@ -1,6 +1,5 @@
 import pygame
 import sys
-from saved_id_manager import SavedIDManager
 
 # Inicialização
 pygame.init()
@@ -204,6 +203,33 @@ def resize_canvas(new_grid_size):
     current_grid_size = new_grid_size
 
 
+def open_save_manager():
+    """Abre o gerenciador de sprites salvos"""
+    try:
+        from saved_id_manager import SavedIDManager
+        
+        # Cria uma cópia profunda do canvas
+        canvas_copy = [[cell for cell in row] for row in canvas]
+        
+        # Abre o gerenciador em nova janela
+        manager = SavedIDManager()
+        sprite_id, code = manager.run(canvas_copy, current_grid_size)
+        
+        # Reinicializa a janela do painter após fechar o manager
+        global screen
+        screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        pygame.display.set_caption("Dungeon Magic - Debug Painter")
+        
+    except ImportError:
+        print("ERRO: saved_id_manager.py não encontrado!")
+        print("Certifique-se de que o arquivo está no mesmo diretório.")
+    except Exception as e:
+        print(f"Erro ao abrir gerenciador: {e}")
+        # Restaura a janela em caso de erro
+        screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        pygame.display.set_caption("Dungeon Magic - Debug Painter")
+
+
 # Game loop
 running = True
 mouse_pressed = False
@@ -242,18 +268,9 @@ while running:
                 canvas = [[BLACK for _ in range(current_grid_size)] 
                          for _ in range(current_grid_size)]
             
-            # NOVO: Abrir gerenciador de IDs salvos
+            # Abrir gerenciador de IDs salvos
             elif event.key == pygame.K_s:
-                # Cria uma cópia profunda do canvas
-                canvas_copy = [[cell for cell in row] for row in canvas]
-                
-                # Abre o gerenciador em nova janela
-                manager = SavedIDManager()
-                sprite_id, code = manager.run(canvas_copy, current_grid_size)
-                
-                # Reinicializa a janela do painter após fechar o manager
-                pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
-                pygame.display.set_caption("Dungeon Magic - Debug Painter")
+                open_save_manager()
         
         elif event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:  # Botão esquerdo
