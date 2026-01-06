@@ -1,5 +1,6 @@
 import pygame
 import sys
+from saved_id_manager import SavedIDManager
 
 # Inicialização
 pygame.init()
@@ -175,7 +176,7 @@ def draw_ui():
         f"Forma: {current_shape} (1=quadrado, 2=triângulo, 3=círculo)",
         f"Tamanho: {current_size} (Q/E para mudar)",
         f"Cor: {'BRANCO' if current_color == WHITE else 'PRETO'} (C para trocar)",
-        "Clique para pintar | R para limpar"
+        "Clique para pintar | R para limpar | S para salvar"
     ]
     
     y_offset = 10
@@ -240,6 +241,19 @@ while running:
             elif event.key == pygame.K_r:
                 canvas = [[BLACK for _ in range(current_grid_size)] 
                          for _ in range(current_grid_size)]
+            
+            # NOVO: Abrir gerenciador de IDs salvos
+            elif event.key == pygame.K_s:
+                # Cria uma cópia profunda do canvas
+                canvas_copy = [[cell for cell in row] for row in canvas]
+                
+                # Abre o gerenciador em nova janela
+                manager = SavedIDManager()
+                sprite_id, code = manager.run(canvas_copy, current_grid_size)
+                
+                # Reinicializa a janela do painter após fechar o manager
+                pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+                pygame.display.set_caption("Dungeon Magic - Debug Painter")
         
         elif event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:  # Botão esquerdo
